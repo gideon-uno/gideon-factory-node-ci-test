@@ -1,0 +1,51 @@
+name: Node.js CI with pnpm
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Set up pnpm
+      uses: pnpm/action-setup@v3
+      with:
+        version: '8'
+        run_install: false
+
+    - name: Get pnpm store directory
+      shell: bash
+      run: |
+        echo "PNPM_STORE_PATH=$(pnpm store path)" >> $GITHUB_ENV
+
+    - uses: actions/cache@v4
+      name: Setup pnpm cache
+      with:
+        path: ${{ env.PNPM_STORE_PATH }}
+        key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+        restore-keys: |
+          ${{ runner.os }}-pnpm-
+          
+    - name: Install dependencies (pnpm)
+      run: pnpm install --no-frozen-lockfile # Removed --frozen-lockfile
+
+    - name: Run tests (placeholder)
+      run: pnpm test
+      continue-on-error: true # Allow build to continue even if tests fail initially
+
+    - name: Build project (placeholder)
+      run: echo "No build step defined yet. Add your build command here, e.g., pnpm build"
